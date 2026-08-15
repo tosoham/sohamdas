@@ -1,0 +1,76 @@
+---
+title: "Red-teaming your own agents before a human sees the output"
+date: "2026-08-10"
+summary: "Multi-agent systems fail quietly. Adding a sixth agent whose only job is to attack the other five turned out to be the cheapest reliability win in BandGate."
+tags: ["agents", "LLM", "RAG", "evaluation"]
+draft: false
+---
+
+Most multi-agent demos share a flattering assumption: that if you give each agent a
+clear role, the output of the group is trustworthy. In practice the opposite tends to
+happen. Every agent is individually plausible, the handoffs look clean, and the failure
+is invisible until someone downstream acts on a claim nobody actually verified.
+
+I ran into this building **BandGate**, a system that drafts answers to enterprise RFPs
+and security questionnaires. These are documents where being confidently wrong has
+consequences — you are making written commitments about what your product does.
+
+## The problem with a chain of confident agents
+
+BandGate started with five specialised agents: sales, security, legal, product and
+compliance. Each one owns a slice of the questionnaire and drafts its section.
+
+The architecture was fine. The output was not. Two failure modes kept surfacing:
+
+1. **Unsupported claims.** An agent would answer "yes, we support SSO with SCIM
+   provisioning" because that is the statistically likely answer to that question,
+   not because anything in the evidence base said so.
+2. **Overreach in tone.** Agents would soften a hard "no" into something that read
+   like a "yes, soon" — which, in a document a customer may hold you to, is worse
+   than a refusal.
+
+Neither is a reasoning failure you can prompt your way out of. Each agent was doing its
+job. The gap was that nobody was checking the group.
+
+## Adding an adversary
+
+The fix was a sixth agent that never drafts anything. Its only job is to attack the
+output of the other five:
+
+- Take every factual claim and try to trace it to an approved evidence document.
+  A claim that cannot be traced gets flagged, not rewritten.
+- Test the drafted answer for language that promises more than the evidence supports.
+- Attempt prompt injection against the retrieval layer, because RFP documents are
+  attacker-supplied text and get treated as such.
+
+The important design decision was that the red-team agent **cannot fix anything.**
+It only blocks and annotates. The moment you let a critic also be an author, it starts
+rationalising its own edits and you are back to one confident voice.
+
+## What it actually bought
+
+The measurable change was not accuracy in the benchmark sense. It was that the failures
+became *loud*. An unverifiable claim now arrives at human review with a flag attached,
+instead of sitting in paragraph four looking like every other sentence.
+
+That reframes the human's job. They stop proofreading the whole document looking for
+something wrong, and start adjudicating a short list of specific disputes. That is a
+much better use of the one expensive reviewer in the loop.
+
+## The generalisable part
+
+If you are building anything multi-agent that produces output someone will rely on:
+
+- **Separate generation from verification.** Different agent, different context,
+  no shared incentive to make the draft look finished.
+- **Verify against evidence, not against plausibility.** "Does this sound right?"
+  is the question the drafting agent already answered. Ask "what document says this?"
+- **Let the critic block, not patch.** A critic that edits will converge on agreeing
+  with itself.
+- **Treat retrieved documents as hostile input.** If your RAG corpus contains anything
+  a third party supplied, prompt injection is not hypothetical.
+
+None of this makes an agent system correct. It makes it *legibly* incorrect, early,
+which is the only property that has ever made one safe to put in front of a customer.
+
+The code is on [GitHub](https://github.com/tosoham/BandGate).

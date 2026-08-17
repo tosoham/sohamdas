@@ -10,6 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default function AchievementsPage() {
+  const featured = professional.filter((a) => a.featured);
+  const rest = professional.filter((a) => !a.featured);
+
   return (
     <div className="mx-auto max-w-5xl px-5 pb-8 sm:px-8">
       <PageHeader
@@ -17,8 +20,17 @@ export default function AchievementsPage() {
         intro="Grants, hackathon wins and selections — the shortest version of what I've done outside a job description."
       />
 
-      <ul className="grid gap-4 sm:grid-cols-2">
-        {professional.map((award, i) => (
+      {/* The two biggest wins carry the page; everything else is supporting. */}
+      <ul className="grid gap-4">
+        {featured.map((award, i) => (
+          <Reveal key={award.title} as="li" delay={i * 70}>
+            <FeaturedAward award={award} />
+          </Reveal>
+        ))}
+      </ul>
+
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+        {rest.map((award, i) => (
           <Reveal key={award.title} as="li" delay={(i % 2) * 60}>
             <AwardCard award={award} />
           </Reveal>
@@ -52,6 +64,33 @@ export default function AchievementsPage() {
           </ul>
         </Reveal>
       </section>
+    </div>
+  );
+}
+
+function FeaturedAward({ award }: { award: Award }) {
+  return (
+    <div className="relative overflow-hidden rounded-xl border border-border bg-surface p-6 sm:p-8">
+      {/* Accent edge marks the headline items without shouting. */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 w-px bg-accent/50"
+      />
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold tracking-tight sm:text-xl">
+            {award.title}
+          </h3>
+          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted">
+            {award.detail}
+          </p>
+        </div>
+        {award.highlight && (
+          <p className="shrink-0 font-mono text-xl text-accent sm:text-2xl">
+            {award.highlight}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

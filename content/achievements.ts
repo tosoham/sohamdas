@@ -11,6 +11,8 @@ export type Award = {
   detail: string;
   year?: string;
   highlight?: string;
+  /** Given full-width, larger treatment at the top of the page. */
+  featured?: boolean;
 };
 
 export const professional: Award[] = [
@@ -19,6 +21,7 @@ export const professional: Award[] = [
     detail:
       "Selected as 1 of 20 teams globally (under 2% acceptance) for the Argent Telegram Accelerator, mentored by Argent and the Starknet Foundation.",
     highlight: "$25K grant",
+    featured: true,
   },
   {
     title: "EthIndia 2024 — Starknet Track Winner",
@@ -26,6 +29,7 @@ export const professional: Award[] = [
       "Won the Starknet track at India's largest Ethereum hackathon, recognised for technical innovation.",
     year: "2024",
     highlight: "2000+ developers",
+    featured: true,
   },
   {
     title: "BrainAI Winter Hackathon — 2nd Place",

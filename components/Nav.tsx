@@ -18,8 +18,10 @@ export function Nav() {
           {site.name}
         </Link>
 
-        <div className="flex items-center gap-1 sm:gap-2">
-          <ul className="flex items-center gap-0.5 sm:gap-1">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+          {/* Below `sm` the four labels won't fit beside the name, so the list
+              scrolls horizontally rather than wrapping or truncating. */}
+          <ul className="flex items-center gap-0.5 overflow-x-auto sm:gap-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {nav.map((item) => {
               const active = pathname.startsWith(item.href);
               return (
@@ -27,7 +29,7 @@ export function Nav() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded-md px-2 py-1.5 text-[13px] transition-colors sm:px-3 sm:text-sm ${
+                    className={`block whitespace-nowrap rounded-md px-2 py-1.5 text-[13px] transition-colors sm:px-3 sm:text-sm ${
                       active
                         ? "text-foreground"
                         : "text-muted hover:text-foreground"

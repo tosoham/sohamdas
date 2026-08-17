@@ -115,10 +115,12 @@ the site should never claim something the CV doesn't.
 number in indexed HTML gets harvested by spam bots. There's a check for this:
 
 ```bash
-grep -rn "70746" --exclude-dir=node_modules --exclude-dir=.next .
+grep -rn "70746" --exclude-dir=node_modules --exclude-dir=.next --exclude=README.md .
 ```
 
-That must return nothing.
+That must return nothing. (`--exclude=README.md` is needed because this file
+quotes the digits — without it the check always matches itself and tells you
+nothing.)
 
 **`public/` is world-readable once deployed.** Only ever put files there that
 you're happy for anyone on the internet to download. It should contain exactly

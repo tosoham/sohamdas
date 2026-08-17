@@ -18,6 +18,8 @@
   --accent-strong: #c7d2fe;
   --accent-dim: #4f46e5;
   --live: #4ade80;
+  --grid-line: rgba(255, 255, 255, 0.038);
+  --glow: rgba(129, 140, 248, 0.15);
 }
 
 [data-theme="light"] {
@@ -33,6 +35,8 @@
   --accent-strong: #4338ca;
   --accent-dim: #a5b4fc;
   --live: #16a34a;
+  --grid-line: rgba(0, 0, 0, 0.045);
+  --glow: rgba(79, 70, 229, 0.1);
 }
 
 @theme inline {
@@ -55,6 +59,10 @@
 body {
   background: var(--background);
   color: var(--foreground);
+  /* Safety net: decorative bleed layers must never make the page scroll
+     sideways. `clip` (unlike `hidden`) doesn't create a scroll container, so
+     position: sticky in the nav keeps working. */
+  overflow-x: clip;
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   /* Theme switches shouldn't flash, but shouldn't feel sluggish either. */
   transition: background-color 0.2s ease, color 0.2s ease;
@@ -65,6 +73,62 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+/*
+ * Hero backdrop: a soft accent glow over a faint grid, both fading out before
+ * they reach the content. Purely decorative and pointer-transparent — it adds
+ * depth behind the name without the page becoming a "designed" landing page.
+ *
+ * Both layers are painted from theme tokens, so the light theme gets a darker
+ * grid and a weaker glow automatically rather than needing its own rules.
+ */
+.hero-backdrop {
+  position: absolute;
+  top: -6rem;
+  /*
+   * Bleeds past the content column but stays inside the viewport. Deliberately
+   * NOT `100vw` centred with a transform: 100vw counts the scrollbar gutter, so
+   * that approach pushes the page a few pixels wide and produces a horizontal
+   * scrollbar on every desktop browser that reserves one.
+   */
+  left: -8%;
+  right: -8%;
+  height: 40rem;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-backdrop::before,
+.hero-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.hero-backdrop::before {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 58px 58px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 62% 58% at 50% 22%,
+    #000 15%,
+    transparent 72%
+  );
+  mask-image: radial-gradient(
+    ellipse 62% 58% at 50% 22%,
+    #000 15%,
+    transparent 72%
+  );
+}
+
+.hero-backdrop::after {
+  background: radial-gradient(
+    ellipse 48% 42% at 50% 12%,
+    var(--glow),
+    transparent 68%
+  );
 }
 
 /*

@@ -56,6 +56,32 @@ export const roles: Role[] = [
   },
 ];
 
+/**
+ * Condensed views for the homepage. Curated rather than generated from the
+ * full lists above: the homepage should read in a glance, and the complete
+ * detail already lives on /about.
+ */
+export const coreSkills = [
+  "Python",
+  "PyTorch",
+  "TensorFlow",
+  "LLMs",
+  "RAG",
+  "LangChain",
+  "PySpark",
+  "FastAPI",
+  "Airflow",
+  "Docker",
+  "AWS",
+  "PostgreSQL",
+];
+
+export const snapshot = roles.map((role) => ({
+  org: role.org,
+  title: role.title,
+  period: role.period,
+}));
+
 export const education = {
   school: "Heritage Institute of Technology, Kolkata",
   degree: "B.Tech, Computer Science and Engineering (Data Science)",
